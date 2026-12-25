@@ -11,20 +11,21 @@ layer App: http.App {
     }
 }
 
-fn page() -> http.SafeHtml {
-    let b = http.HtmlBuf.new()
-    b.raw("<!doctype html><html lang=\"en\">")
+fn page() -> html.Html {
+    let b = html.Buffer.new()
+    b.doctype()
+    b.open("html", [("lang", "en")])
     b.open("head", [])
-    b.void_elem("meta", [("charset", "utf-8")])
-    b.void_elem("meta", [("name", "viewport"), ("content", "width=device-width, initial-scale=1")])
-    b.elem("title", [], "My Blood app")
-    b.raw("<style>:root{color-scheme:light dark}body{font:1.1rem/1.6 system-ui,sans-serif;max-width:34rem;margin:20vh auto;padding:0 1.5rem}</style>")
+    b.void_element("meta", [("charset", "utf-8")])
+    b.void_element("meta", [("name", "viewport"), ("content", "width=device-width, initial-scale=1")])
+    b.element("title", [], "My Blood app")
+    b.raw_trusted("<style>:root{color-scheme:light dark}body{font:1.1rem/1.6 system-ui,sans-serif;max-width:34rem;margin:20vh auto;padding:0 1.5rem}</style>")
     b.close("head")
     b.open("body", [])
-    b.elem("h1", [], "It works.")
-    b.elem("p", [], "This page is a Blood server. Change main.blood and deploy it again.")
+    b.element("h1", [], "It works.")
+    b.element("p", [], "This page is a Blood server. Change main.blood and deploy it again.")
     b.close("body")
-    b.raw("</html>")
+    b.close("html")
     b.finish()
 }
 
