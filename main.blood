@@ -1,0 +1,37 @@
+namespace transfuse_starter
+
+layer App: http.App {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        b.add(.Get, "/", 0)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        if http.unmatched_response(req) is .Some(answer) { return answer }
+        http.Response.html(200, page())
+    }
+}
+
+fn page() -> http.SafeHtml {
+    let b = http.HtmlBuf.new()
+    b.raw("<!doctype html><html lang=\"en\">")
+    b.open("head", [])
+    b.void_elem("meta", [("charset", "utf-8")])
+    b.void_elem("meta", [("name", "viewport"), ("content", "width=device-width, initial-scale=1")])
+    b.elem("title", [], "My Blood app")
+    b.raw("<style>:root{color-scheme:light dark}body{font:1.1rem/1.6 system-ui,sans-serif;max-width:34rem;margin:20vh auto;padding:0 1.5rem}</style>")
+    b.close("head")
+    b.open("body", [])
+    b.elem("h1", [], "It works.")
+    b.elem("p", [], "This page is a Blood server. Change main.blood and deploy it again.")
+    b.close("body")
+    b.raw("</html>")
+    b.finish()
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, App } { http.serve(8080)? }
+}
+
+test "the page says it works" {
+    assert page().into_str().contains("It works.")
+}
